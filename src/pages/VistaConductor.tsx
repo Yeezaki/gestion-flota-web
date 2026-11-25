@@ -11,6 +11,7 @@ import TestMemoriaSecuencia from '../components/conductor/TestMemoriaSecuencia';
 import FormChecklist from '../components/conductor/FormChecklist';
 import ResumenConductor from '../components/conductor/ResumenConductor';
 import VistaFiscalizador from '../components/conductor/VistaFiscalizador';
+import { IconoCasco, IconoVolante, IconoLlaveTaller, IconoEscudoAdmin } from '../components/common/RoleIcons';
 
 type TipoTestPVT = 'reaccion' | 'seguimiento' | 'memoria';
 type MotivoBloqueo = 'pvt' | 'checklist' | 'ambos' | null;
@@ -142,15 +143,12 @@ export default function VistaConductor() {
     }
   });
 
-  // Estado para vista de Fiscalizador
   const [ultimoReporte, setUltimoReporte] = useState<any>(null);
   const [cargandoUltimoReporte, setCargandoUltimoReporte] = useState<boolean>(false);
 
-  // Paso 2: Checklist primero
   const [checklistCompletado, setChecklistCompletado] = useState(false);
   const [datosChecklistPendiente, setDatosChecklistPendiente] = useState<any>(null);
 
-  // Paso 3: Juegos PVT al final
   const [parejaTests, setParejaTests] = useState<[TipoTestPVT, TipoTestPVT]>(['seguimiento', 'reaccion']);
   const [testActualIndice, setTestActualIndice] = useState<number>(0);
   const [fasePVTCompletada, setFasePVTCompletada] = useState(false);
@@ -422,7 +420,12 @@ export default function VistaConductor() {
   };
 
   const calcularEstadoVencimiento = (fechaString: string) => {
-    if (!fechaString) return { texto: 'No registrado', clase: 'bg-white/60 text-slate-500 border-white/60' };
+    if (!fechaString) {
+      return {
+        texto: 'No registrado',
+        clase: 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-white/[0.04] dark:text-slate-400 dark:border-white/10'
+      };
+    }
 
     const [year, month, day] = fechaString.split('-').map(Number);
     const fechaVencimiento = new Date(year, month - 1, day);
@@ -432,10 +435,28 @@ export default function VistaConductor() {
     const diferenciaTiempo = fechaVencimiento.getTime() - hoy.getTime();
     const diasRestantes = Math.round(diferenciaTiempo / (1000 * 3600 * 24));
 
-    if (diasRestantes < 0) return { texto: `Vencio hace ${Math.abs(diasRestantes)}d`, clase: 'bg-red-100/70 text-red-700 border-red-300' };
-    if (diasRestantes === 0) return { texto: 'Vence hoy', clase: 'bg-red-100/70 text-red-700 border-red-300' };
-    if (diasRestantes <= 15) return { texto: `Vence en ${diasRestantes}d`, clase: 'bg-orange-100/70 text-orange-700 border-orange-300' };
-    return { texto: `Al dia (${diasRestantes}d)`, clase: 'bg-green-100/70 text-green-700 border-green-300' };
+    if (diasRestantes < 0) {
+      return {
+        texto: `Venció hace ${Math.abs(diasRestantes)}d`,
+        clase: 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/35'
+      };
+    }
+    if (diasRestantes === 0) {
+      return {
+        texto: 'Vence hoy',
+        clase: 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/35'
+      };
+    }
+    if (diasRestantes <= 15) {
+      return {
+        texto: `Vence en ${diasRestantes}d`,
+        clase: 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/35'
+      };
+    }
+    return {
+      texto: `Al día (${diasRestantes}d)`,
+      clase: 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/35'
+    };
   };
 
   let tipoActual = vehiculo?.tipo || 'Camioneta';
@@ -746,129 +767,152 @@ export default function VistaConductor() {
   const pvtAprobado = motivoBloqueo !== 'pvt' && motivoBloqueo !== 'ambos';
 
   return (
-    <div className="min-h-screen bg-cover bg-center bg-fixed bg-no-repeat flex flex-col items-center justify-center p-4 md:p-6 relative" style={{ backgroundImage: "url('/fondo-conductor.jpg')" }}>
+    <div
+      className="min-h-screen bg-cover bg-center bg-fixed bg-no-repeat flex flex-col items-center justify-center p-4 md:p-6 relative"
+      style={{ backgroundImage: "url('/fondo-conductor.jpg')" }}
+    >
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-900/35 via-slate-900/45 to-slate-950/70 dark:from-slate-950/65 dark:via-slate-950/75 dark:to-slate-950/95 pointer-events-none transition-colors" />
+
       {/* 0. Selector Inicial al Escanear QR */}
       {modoAcceso === 'seleccion' && (
-        <div className="bg-white/80 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/60 animate-fade-in relative z-10 space-y-6">
-          <div className="text-center">
-            <span className="bg-blue-100 text-blue-700 text-xs font-black uppercase px-3 py-1 rounded-full shadow-sm">
-              Control de Flota
-            </span>
-            <h1 className="text-2xl font-black text-slate-800 mt-3">Seleccione Perfil de Acceso</h1>
-            <p className="text-sm text-slate-600 mt-1 font-mono font-bold tracking-wider">
-              Patente: {patenteValida}
-            </p>
-          </div>
+        <div className="glass-card rounded-3xl max-w-md w-full overflow-hidden animate-fade-in relative z-10">
+          <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-green-400 to-teal-500" />
 
-          <div className="space-y-3">
-            {/* Fiscalizador */}
-            <button
-              type="button"
-              onClick={abrirVistaFiscalizador}
-              className="w-full p-4 bg-white/90 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-2xl shadow-sm transition-all flex items-center justify-between text-left group active:scale-[0.99]"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-sm font-black text-slate-800 group-hover:text-indigo-700">Fiscalizador</div>
-                  <div className="text-xs text-slate-500 font-medium">Ver documentos del vehículo y licencia del conductor</div>
+          <div className="p-6 md:p-8 space-y-6">
+            <div className="text-center space-y-2.5">
+              <span className="inline-block bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30 text-[11px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full">
+                Control de Flota
+              </span>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold uppercase text-slate-900 dark:text-white leading-none">
+                Seleccione Perfil de Acceso
+              </h1>
+              <div className="flex justify-center pt-1">
+                <div className="plate-badge px-4 py-1.5 rounded-xl flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Patente</span>
+                  <span className="font-plate text-sm font-extrabold text-slate-900 dark:text-white">{patenteValida}</span>
                 </div>
               </div>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+            </div>
 
-            {/* Conductor */}
-            <button
-              type="button"
-              onClick={() => setModoAcceso('conductor')}
-              className="w-full p-4 bg-white/90 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-2xl shadow-sm transition-all flex items-center justify-between text-left group active:scale-[0.99]"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
+            <div className="space-y-3">
+              {/* Fiscalizador - Casco */}
+              <button
+                type="button"
+                onClick={abrirVistaFiscalizador}
+                className="w-full p-4 bg-white/85 hover:bg-amber-50/90 border border-slate-200/90 hover:border-amber-400 dark:bg-white/[0.04] dark:hover:bg-amber-500/[0.08] dark:border-white/10 dark:hover:border-amber-400/50 rounded-2xl transition-all duration-200 flex items-center justify-between text-left group active:scale-[0.99] hover:-translate-y-0.5 shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 dark:bg-amber-500/15 dark:border-amber-400/30 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <IconoCasco className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900 group-hover:text-amber-800 dark:text-white dark:group-hover:text-amber-300 transition-colors">
+                      Fiscalizador
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                      Ver documentos del vehículo y licencia del conductor
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-black text-slate-800 group-hover:text-blue-700">Conductor</div>
-                  <div className="text-xs text-slate-500 font-medium">Identificación, checklist diario y evaluación PVT</div>
-                </div>
-              </div>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-amber-600 dark:text-slate-500 dark:group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
 
-            {/* Taller */}
-            <button
-              type="button"
-              onClick={() => navigate('/login?destino=taller')}
-              className="w-full p-4 bg-white/90 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-2xl shadow-sm transition-all flex items-center justify-between text-left group active:scale-[0.99]"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
+              {/* Conductor - Volante (Verde Principal) */}
+              <button
+                type="button"
+                onClick={() => setModoAcceso('conductor')}
+                className="w-full p-4 bg-white/85 hover:bg-emerald-50/90 border border-slate-200/90 hover:border-emerald-400 dark:bg-white/[0.04] dark:hover:bg-emerald-500/[0.08] dark:border-white/10 dark:hover:border-emerald-400/50 rounded-2xl transition-all duration-200 flex items-center justify-between text-left group active:scale-[0.99] hover:-translate-y-0.5 shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-400/30 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <IconoVolante className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900 group-hover:text-emerald-800 dark:text-white dark:group-hover:text-emerald-300 transition-colors">
+                      Conductor
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                      Identificación, checklist diario y evaluación PVT
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-black text-slate-800 group-hover:text-amber-700">Taller</div>
-                  <div className="text-xs text-slate-500 font-medium">Iniciar sesión para acceder al panel de taller</div>
-                </div>
-              </div>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
 
-            {/* Admin */}
-            <button
-              type="button"
-              onClick={() => navigate('/login?destino=admin')}
-              className="w-full p-4 bg-white/90 hover:bg-slate-100 border border-slate-200 hover:border-slate-400 rounded-2xl shadow-sm transition-all flex items-center justify-between text-left group active:scale-[0.99]"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-slate-200 text-slate-800 flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
+              {/* Taller - Llave */}
+              <button
+                type="button"
+                onClick={() => navigate('/login?destino=taller')}
+                className="w-full p-4 bg-white/85 hover:bg-orange-50/90 border border-slate-200/90 hover:border-orange-400 dark:bg-white/[0.04] dark:hover:bg-orange-500/[0.08] dark:border-white/10 dark:hover:border-orange-400/50 rounded-2xl transition-all duration-200 flex items-center justify-between text-left group active:scale-[0.99] hover:-translate-y-0.5 shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-orange-100 border border-orange-200 text-orange-700 dark:bg-orange-500/15 dark:border-orange-400/30 dark:text-orange-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <IconoLlaveTaller className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900 group-hover:text-orange-800 dark:text-white dark:group-hover:text-orange-300 transition-colors">
+                      Taller
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                      Iniciar sesión para acceder al panel de taller
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <div className="text-sm font-black text-slate-800">Admin</div>
-                  <div className="text-xs text-slate-500 font-medium">Iniciar sesión para acceder al panel administrativo</div>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-orange-600 dark:text-slate-500 dark:group-hover:text-orange-400 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              {/* Admin - Escudo */}
+              <button
+                type="button"
+                onClick={() => navigate('/login?destino=admin')}
+                className="w-full p-4 bg-white/85 hover:bg-violet-50/90 border border-slate-200/90 hover:border-violet-400 dark:bg-white/[0.04] dark:hover:bg-violet-500/[0.08] dark:border-white/10 dark:hover:border-violet-400/50 rounded-2xl transition-all duration-200 flex items-center justify-between text-left group active:scale-[0.99] hover:-translate-y-0.5 shadow-sm hover:shadow-md"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-xl bg-violet-100 border border-violet-200 text-violet-700 dark:bg-violet-500/15 dark:border-violet-400/30 dark:text-violet-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <IconoEscudoAdmin className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-slate-900 group-hover:text-violet-800 dark:text-white dark:group-hover:text-violet-300 transition-colors">
+                      Admin
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+                      Iniciar sesión para acceder al panel administrativo
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-400 group-hover:text-violet-600 dark:text-slate-500 dark:group-hover:text-violet-400 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Vista de Fiscalizador (Solo Lectura) */}
       {modoAcceso === 'fiscalizador' && (
-        <VistaFiscalizador
-          idPatente={patenteValida}
-          vehiculo={vehiculo}
-          ultimoReporte={ultimoReporte}
-          cargandoReporte={cargandoUltimoReporte}
-          forzarDescarga={forzarDescarga}
-          calcularEstadoVencimiento={calcularEstadoVencimiento}
-          onVolverMenu={() => setModoAcceso('seleccion')}
-        />
+        <div className="relative z-10 w-full flex justify-center">
+          <VistaFiscalizador
+            idPatente={patenteValida}
+            vehiculo={vehiculo}
+            ultimoReporte={ultimoReporte}
+            cargandoReporte={cargandoUltimoReporte}
+            forzarDescarga={forzarDescarga}
+            calcularEstadoVencimiento={calcularEstadoVencimiento}
+            onVolverMenu={() => setModoAcceso('seleccion')}
+          />
+        </div>
       )}
 
       {/* Flujo de Conductor */}
       {modoAcceso === 'conductor' && (
-        <>
+        <div className="relative z-10 w-full flex flex-col items-center">
           {/* 1. Identificacion */}
           {!identificado && (
             <IdentificacionConductor
@@ -922,8 +966,8 @@ export default function VistaConductor() {
           {/* 3. Pruebas Psicomotoras Aleatorias PVT (Despues del Checklist) */}
           {identificado && checklistCompletado && !fasePVTCompletada && !guardandoFinal && !bloqueado && (
             <div className="w-full flex flex-col items-center">
-              <div className="mb-3 text-[11px] font-black uppercase tracking-wider text-slate-700 bg-white/70 backdrop-blur-sm px-4 py-1.5 rounded-full shadow-sm">
-                Bateria Psicomotora: Prueba {testActualIndice + 1} de 2
+              <div className="mb-3 text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-white/90 border border-emerald-300 dark:text-emerald-300 dark:bg-slate-900/85 dark:border-emerald-400/30 backdrop-blur-md px-4 py-1.5 rounded-full shadow-lg">
+                Batería Psicomotora: Prueba {testActualIndice + 1} de 2
               </div>
               {renderComponenteTest(parejaTests[testActualIndice])}
             </div>
@@ -931,107 +975,107 @@ export default function VistaConductor() {
 
           {/* Guardando reporte final */}
           {guardandoFinal && (
-            <div className="bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-md border border-white/60 animate-fade-in w-full relative z-10 text-center">
-              <h2 className="text-xl font-black text-slate-800">Procesando Evaluacion Integral</h2>
-              <p className="mt-2 text-sm text-slate-600 font-medium">Consolidando resultados de checklist y pruebas PVT...</p>
+            <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in text-center">
+              <h2 className="font-display text-2xl font-bold uppercase text-slate-900 dark:text-white">Procesando Evaluación Integral</h2>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 font-medium">Consolidando resultados de checklist y pruebas PVT...</p>
               <div className="mt-6 flex justify-center">
-                <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-emerald-500/30 border-t-emerald-500" />
               </div>
             </div>
           )}
 
           {/* 4. Tarjeta de Puntaje de Pruebas Psicomotoras */}
           {identificado && checklistCompletado && fasePVTCompletada && mostrarPantallaPuntajePVT && !bloqueado && (
-            <div className="bg-white/85 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/60 animate-fade-in relative z-10 text-center">
-              <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner ${pvtAprobado ? 'bg-blue-100 text-blue-600' : 'bg-rose-100 text-rose-600'}`}>
+            <div className="glass-card p-8 rounded-3xl max-w-md w-full animate-fade-in text-center">
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 border ${pvtAprobado ? 'bg-emerald-100 border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-400/30 dark:text-emerald-400' : 'bg-rose-100 border-rose-300 text-rose-700 dark:bg-rose-500/15 dark:border-rose-400/30 dark:text-rose-400'}`}>
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   {pvtAprobado ? (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   )}
                 </svg>
               </div>
-              <span className={`text-xs font-black uppercase px-3 py-1 rounded-full shadow-sm ${pvtAprobado ? 'bg-green-100 text-green-800' : 'bg-rose-100 text-rose-800'}`}>
+              <span className={`text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border ${pvtAprobado ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30' : 'bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30'}`}>
                 {pvtAprobado ? 'Pruebas Completadas' : 'Alerta de Fatiga / Vigilia'}
               </span>
-              <h2 className="text-2xl font-black text-slate-800 mt-2">Aptitud Psicomotora</h2>
+              <h2 className="font-display text-3xl font-bold uppercase text-slate-900 dark:text-white mt-3">Aptitud Psicomotora</h2>
 
-              <div className="bg-white/90 rounded-2xl p-4 my-5 border border-slate-200 shadow-sm">
-                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Calificacion de Vigilia</div>
-                <div className={`text-4xl font-black my-1 ${pvtAprobado ? 'text-blue-600' : 'text-rose-600'}`}>{puntajeGlobalPVT}%</div>
-                <p className="text-xs text-slate-600 font-medium">
+              <div className="bg-slate-50 border border-slate-200 dark:bg-slate-950/70 dark:border-white/10 rounded-2xl p-4 my-5">
+                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Calificación de Vigilia</div>
+                <div className={`font-display text-5xl font-bold my-1 ${pvtAprobado ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{puntajeGlobalPVT}%</div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                   {pvtAprobado
-                    ? 'Evaluacion psicomotora dentro de parametros operativos.'
-                    : 'Puntaje bajo el umbral minimo de seguridad requerido.'}
+                    ? 'Evaluación psicomotora dentro de parámetros operativos.'
+                    : 'Puntaje bajo el umbral mínimo de seguridad requerido.'}
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={handleContinuarDesdePuntajePVT}
-                className={`w-full text-white font-black py-4 rounded-2xl shadow-lg transition-all ${pvtAprobado ? 'bg-blue-600 hover:bg-blue-700' : 'bg-rose-600 hover:bg-rose-700'}`}
+                className={`w-full text-white font-bold uppercase tracking-wider text-xs py-4 rounded-2xl shadow-lg transition-all ${pvtAprobado ? 'bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500' : 'bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500'}`}
               >
-                Ver Resultado de Habilitacion
+                Ver Resultado de Habilitación
               </button>
             </div>
           )}
 
           {/* 5. Pantalla Unificada de Bloqueo Final (Checklist, PVT o Ambos) */}
           {bloqueado && !mostrarResumen && motivoBloqueo !== null && (
-            <div className="bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl max-w-md border-2 border-red-500/80 animate-fade-in w-full relative z-10 text-center">
-              <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+            <div className="glass-card p-8 rounded-3xl max-w-md w-full border-2 border-rose-500/60 animate-fade-in text-center">
+              <div className="w-16 h-16 bg-rose-100 border border-rose-300 text-rose-700 dark:bg-rose-500/15 dark:border-rose-400/30 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
 
-              <span className="bg-red-100 text-red-800 text-[11px] font-black uppercase px-3 py-1 rounded-full tracking-wider">
+              <span className="bg-rose-50 text-rose-700 border border-rose-300 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30 text-[10px] font-bold uppercase px-3 py-1 rounded-full tracking-widest">
                 {motivoBloqueo === 'ambos' && 'Bloqueo por Check-list y Prueba PVT'}
                 {motivoBloqueo === 'checklist' && 'Bloqueo por Falla en Check-list'}
                 {motivoBloqueo === 'pvt' && 'Bloqueo por Prueba Psicomotora PVT'}
               </span>
 
-              <h1 className="text-2xl font-black text-red-700 mt-2">OPERACION BLOQUEADA</h1>
+              <h1 className="font-display text-3xl font-bold uppercase text-rose-600 dark:text-rose-400 mt-3">OPERACIÓN BLOQUEADA</h1>
 
               <div className="mt-4 space-y-4">
                 {motivoBloqueo === 'ambos' && (
-                  <p className="text-slate-700 text-sm font-medium">
-                    Se detectaron <strong>fallas criticas en el check-list del vehiculo</strong> y ademas tu <strong>evaluacion psicomotora PVT ({puntajeGlobalPVT}%)</strong> no alcanzo el minimo requerido. No puedes iniciar ruta.
+                  <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+                    Se detectaron <strong className="text-slate-900 dark:text-white">fallas críticas en el check-list del vehículo</strong> y además tu <strong className="text-slate-900 dark:text-white">evaluación psicomotora PVT ({puntajeGlobalPVT}%)</strong> no alcanzó el mínimo requerido. No puedes iniciar ruta.
                   </p>
                 )}
 
                 {motivoBloqueo === 'checklist' && (
-                  <p className="text-slate-700 text-sm font-medium">
-                    Se detectaron una o mas <strong>fallas criticas en el check-list de inspeccion y prevencion</strong>. Por normativa de seguridad, este vehiculo no puede iniciar ruta.
+                  <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+                    Se detectaron una o más <strong className="text-slate-900 dark:text-white">fallas críticas en el check-list de inspección y prevención</strong>. Por normativa de seguridad, este vehículo no puede iniciar ruta.
                   </p>
                 )}
 
                 {motivoBloqueo === 'pvt' && (
-                  <p className="text-slate-700 text-sm font-medium">
-                    Tu resultado en las <strong>pruebas psicomotoras PVT ({puntajeGlobalPVT}%)</strong> indica fatiga o falta de vigilia. Por seguridad operativa, no estas habilitado para conducir.
+                  <p className="text-slate-700 dark:text-slate-300 text-sm font-medium">
+                    Tu resultado en las <strong className="text-slate-900 dark:text-white">pruebas psicomotoras PVT ({puntajeGlobalPVT}%)</strong> indica fatiga o falta de vigilia. Por seguridad operativa, no estás habilitado para conducir.
                   </p>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-                  <div className={`p-3 rounded-2xl border ${motivoBloqueo === 'checklist' || motivoBloqueo === 'ambos' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-green-50 border-green-200 text-green-800'}`}>
+                <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
+                  <div className={`p-3 rounded-2xl border ${motivoBloqueo === 'checklist' || motivoBloqueo === 'ambos' ? 'bg-rose-50 border-rose-300 text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300' : 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300'}`}>
                     Check-list: {motivoBloqueo === 'checklist' || motivoBloqueo === 'ambos' ? 'Rechazado' : 'Aprobado'}
                   </div>
-                  <div className={`p-3 rounded-2xl border ${motivoBloqueo === 'pvt' || motivoBloqueo === 'ambos' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-green-50 border-green-200 text-green-800'}`}>
+                  <div className={`p-3 rounded-2xl border ${motivoBloqueo === 'pvt' || motivoBloqueo === 'ambos' ? 'bg-rose-50 border-rose-300 text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300' : 'bg-emerald-50 border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300'}`}>
                     PVT: {puntajeGlobalPVT}% ({motivoBloqueo === 'pvt' || motivoBloqueo === 'ambos' ? 'Bloqueado' : 'Aprobado'})
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                   {motivoBloqueo === 'pvt'
-                    ? 'Dirigete al area de Prevencion de Riesgos y revisa tu resumen de jornada.'
+                    ? 'Dirígete al área de Prevención de Riesgos y revisa tu resumen de jornada.'
                     : 'Debes coordinar la hora de ingreso al taller y revisar tu resumen antes de finalizar.'}
                 </p>
 
                 <button
                   type="button"
                   onClick={() => setMostrarResumen(true)}
-                  className="w-full bg-amber-600 hover:bg-amber-700 text-white font-black py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                  className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold uppercase tracking-wider py-4 rounded-2xl text-xs shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
                 >
                   {motivoBloqueo === 'pvt' ? 'Ir al Resumen de Jornada' : 'Agendar Hora en Taller y Ver Resumen'}
                 </button>
@@ -1041,11 +1085,11 @@ export default function VistaConductor() {
 
           {/* 6. Enviando reporte habilitado */}
           {encuestaCompletada && !mostrarResumen && (
-            <div className="bg-white/75 backdrop-blur-md p-8 rounded-2xl shadow-xl max-w-md border-2 border-green-500/80 animate-fade-in w-full relative z-10 text-center">
-              <h1 className="text-2xl font-black text-green-700">Reporte Enviado</h1>
-              <p className="mt-2 text-slate-700 font-medium">Check-list y pruebas PVT aprobadas. Generando resumen...</p>
+            <div className="glass-card p-8 rounded-3xl max-w-md border-2 border-emerald-500/50 animate-fade-in w-full text-center">
+              <h1 className="font-display text-3xl font-bold uppercase text-emerald-600 dark:text-emerald-400">Reporte Enviado</h1>
+              <p className="mt-2 text-slate-600 dark:text-slate-300 text-sm font-medium">Check-list y pruebas PVT aprobadas. Generando resumen...</p>
               <div className="mt-6 flex justify-center">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
+                <div className="animate-spin rounded-full h-7 w-7 border-2 border-emerald-500/30 border-t-emerald-500" />
               </div>
             </div>
           )}
@@ -1075,22 +1119,25 @@ export default function VistaConductor() {
 
           {/* 8. Despedida */}
           {jornadaFinalizada && (
-            <div className="bg-white/75 backdrop-blur-md p-10 rounded-3xl shadow-2xl max-w-md w-full border-t-8 border-green-500 animate-fade-in relative z-10 border border-white/50 text-center">
-              <div className="mx-auto w-16 h-16 bg-green-100/90 text-green-700 rounded-full flex items-center justify-center mb-6 shadow-inner">
+            <div className="glass-card p-10 rounded-3xl max-w-md w-full border-t-4 border-t-emerald-500 animate-fade-in text-center">
+              <div className="mx-auto w-16 h-16 bg-emerald-100 border border-emerald-300 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-400/30 dark:text-emerald-400 rounded-2xl flex items-center justify-center mb-6">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <h1 className="text-3xl font-black text-slate-800 mb-4">Muchas gracias, {nombreConductor}!</h1>
-              <p className="text-slate-600 text-base leading-relaxed mb-8 font-medium">
-                Tu reporte de checklist diario y evaluacion PVT han sido completados y guardados con exito.
+              <h1 className="font-display text-3xl font-bold uppercase text-slate-900 dark:text-white mb-3">Muchas gracias, {nombreConductor}</h1>
+              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-8 font-medium">
+                Tu reporte de checklist diario y evaluación PVT han sido completados y guardados con éxito.
               </p>
-              <button onClick={() => { sessionStorage.removeItem(storageKey); window.location.reload(); }} className="text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">
+              <button
+                onClick={() => { sessionStorage.removeItem(storageKey); window.location.reload(); }}
+                className="text-xs font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+              >
                 Volver a escanear QR
               </button>
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

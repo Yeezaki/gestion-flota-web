@@ -100,17 +100,17 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
     const elemento = document.getElementById(`tarjeta-pdf-${patente}`);
     if (elemento) {
       try {
-        await toPng(elemento, { cacheBust: true }); 
-        const imgData = await toPng(elemento, { 
-          quality: 1, 
-          pixelRatio: 3, 
-          backgroundColor: '#ffffff', 
-          cacheBust: true 
+        await toPng(elemento, { cacheBust: true });
+        const imgData = await toPng(elemento, {
+          quality: 1,
+          pixelRatio: 3,
+          backgroundColor: '#ffffff',
+          cacheBust: true
         });
-        
+
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [100, 150] });
         pdf.addImage(imgData, 'PNG', 0, 0, 100, 150);
-        
+
         const nombreArchivo = `QR_${patente}.pdf`;
         const esCelular = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
         const pdfBlob = pdf.output('blob');
@@ -119,7 +119,7 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
         if (esCelular && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({ files: [file] });
-          } catch (e) {
+          } catch {
             pdf.save(nombreArchivo);
           }
         } else {
@@ -153,49 +153,50 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         <button
           onClick={depurarQRsHuerfanos}
-          className="text-xs bg-rose-50 text-rose-600 font-bold px-3.5 py-2 rounded-xl border border-rose-200 hover:bg-rose-100 transition-colors shadow-sm"
+          className="text-xs bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 font-bold px-3.5 py-2.5 rounded-xl border dark:border-rose-400/30 dark:hover:bg-rose-500/25 transition-colors"
         >
           Depurar QRs Huérfanos
         </button>
         <button
           onClick={reconstruirQRsDesdeFlota}
-          className="text-xs bg-indigo-50 text-indigo-600 font-bold px-4 py-2 rounded-xl border border-indigo-200 hover:bg-indigo-100 transition-colors shadow-sm"
+          className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 font-bold px-4 py-2.5 rounded-xl border dark:border-emerald-400/30 dark:hover:bg-emerald-500/25 transition-colors"
         >
           Reconstruir QRs de Flota
         </button>
       </div>
 
       {Object.keys(qrsAgrupadosPorUsuario).length === 0 ? (
-        <div className="bg-white p-8 sm:p-12 rounded-3xl shadow-sm text-center border border-slate-200">
-          <p className="text-slate-500 text-sm sm:text-base">No se encontraron códigos QR guardados.</p>
+        <div className="bg-white border-slate-200 dark:bg-slate-900/90 p-8 sm:p-12 rounded-3xl text-center border dark:border-white/10 shadow-xs">
+          <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base">No se encontraron códigos QR guardados.</p>
         </div>
       ) : (
         Object.entries(qrsAgrupadosPorUsuario).map(([grupo, dataGrupo]: any) => {
           const limiteActual = limitesQR[grupo] || 6;
           return (
-            <div key={grupo} className="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
-              <div className="border-b border-slate-100 pb-4">
-                <h2 className="text-lg sm:text-xl font-black text-slate-800">{grupo}</h2>
-                <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">{dataGrupo.detalles}</p>
-                <div className="inline-block bg-purple-100 text-purple-700 text-[11px] font-bold px-3 py-1 rounded-lg mt-2">
+            <div key={grupo} className="bg-white border-slate-200 dark:bg-slate-900/90 p-5 sm:p-6 rounded-3xl shadow-sm dark:shadow-xl border dark:border-white/10 space-y-5">
+              <div className="border-b border-slate-200 dark:border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-2xl font-bold uppercase text-slate-900 dark:text-white">{grupo}</h2>
+                  <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">{dataGrupo.detalles}</p>
+                </div>
+                <div className="inline-block bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 border dark:border-emerald-400/30 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full w-fit">
                   Total Creados: {dataGrupo.qrs.length}
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {dataGrupo.qrs.slice(0, limiteActual).map((qr: any) => {
                   const urlCorregida = qr.url?.replace(/http:\/\/(localhost|127\.0\.0\.1)(:\d+)?/g, 'https://gestion-flota-web.vercel.app') || '';
                   return (
-                    <div key={qr.id} className="flex flex-col justify-between bg-slate-50 p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition-all">
+                    <div key={qr.id} className="flex flex-col justify-between bg-slate-50 border-slate-200 hover:border-emerald-400 dark:bg-slate-950/75 p-4 rounded-2xl border dark:border-white/10 dark:hover:border-emerald-400/40 transition-all">
                       <div className="flex flex-col items-center">
-                        <h3 className="text-xl sm:text-2xl font-black text-slate-800 tracking-widest">{qr.patente}</h3>
-                        <p className="text-[10px] text-slate-500 font-bold uppercase mb-3">{qr.tipo || 'Control de Flota'}</p>
-                        <div className="bg-white p-2.5 rounded-2xl border border-slate-200 mb-4 shadow-sm flex items-center justify-center">
+                        <h3 className="font-plate text-xl font-extrabold text-slate-900 dark:text-white tracking-widest">{qr.patente}</h3>
+                        <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider mb-3 mt-0.5">{qr.tipo || 'Control de Flota'}</p>
+                        <div className="bg-white p-3 rounded-2xl border border-slate-200 dark:border-white/20 mb-4 shadow-sm flex items-center justify-center">
                           <QRCodeSVG value={urlCorregida} size={110} level="H" includeMargin={false} />
                         </div>
                       </div>
 
-                      {/* Elemento oculto para PDF: se usa fixed fuera de pantalla para no alterar el scroll ni el DOM */}
                       <div style={{ position: 'fixed', left: '-9999px', top: 0, pointerEvents: 'none' }}>
                         <div id={`tarjeta-pdf-${qr.patente}`} className="bg-white p-8 flex flex-col items-center justify-center" style={{ width: '400px', height: '600px', backgroundColor: 'white' }}>
                           <img src={LOGO_BASE64} alt="Logo Empresa" style={{ height: '90px', objectFit: 'contain', marginBottom: '30px' }} />
@@ -212,7 +213,7 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
                         <button
                           onClick={() => descargarPDF(qr.patente)}
                           disabled={generandoPdf === qr.patente}
-                          className="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-xl transition-colors shadow-sm text-xs text-center"
+                          className="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white font-bold py-2.5 rounded-xl transition-all text-xs text-center shadow-sm"
                         >
                           {generandoPdf === qr.patente ? 'Generando...' : 'Descargar'}
                         </button>
@@ -220,7 +221,7 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
                           href={urlCorregida}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex-1 text-center bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold py-2 rounded-xl transition-colors text-xs flex items-center justify-center"
+                          className="flex-1 text-center bg-white text-slate-700 hover:bg-slate-100 border-slate-300 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.12] border dark:border-white/10 font-bold py-2.5 rounded-xl transition-colors text-xs flex items-center justify-center"
                         >
                           Probar
                         </a>
@@ -234,7 +235,7 @@ export default function TabQRs({ busqueda, filtroTipoVehiculo }: TabQRsProps) {
                 <div className="pt-2 text-center">
                   <button
                     onClick={() => setLimitesQR(prev => ({ ...prev, [grupo]: limiteActual + 6 }))}
-                    className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold text-xs rounded-xl shadow-sm hover:bg-slate-50 transition-colors"
+                    className="px-6 py-2.5 bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200 dark:bg-white/[0.06] border dark:border-white/15 dark:text-slate-200 font-bold text-xs rounded-xl dark:hover:bg-white/[0.12] transition-colors"
                   >
                     Mostrar más ({dataGrupo.qrs.length - limiteActual} restantes)
                   </button>

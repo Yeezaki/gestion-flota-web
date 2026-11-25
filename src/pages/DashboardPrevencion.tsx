@@ -68,7 +68,6 @@ export default function DashboardPrevencion() {
   }, []);
 
   useEffect(() => {
-    // 1. Escuchar citaciones de Drogas y Controles completados
     const unsubControles = onSnapshot(collection(db, 'controles_alcohol_drogas'), (s) => {
       const docs = s.docs.map((d) => ({ id: d.id, ...d.data() }));
 
@@ -91,7 +90,6 @@ export default function DashboardPrevencion() {
       setAlcoholList(completados);
     });
 
-    // 2. Escuchar bloqueos PVT directos y reportes con fallo cognitivo para unificarlos
     let bloqueosDirectos: ItemBloqueoUnificado[] = [];
     let reportesBloqueados: ItemBloqueoUnificado[] = [];
 
@@ -102,7 +100,6 @@ export default function DashboardPrevencion() {
         if (!mapa.has(clave)) {
           mapa.set(clave, item);
         } else {
-          // Mantener el que tenga mayor tiempo de bloqueo
           const existente = mapa.get(clave)!;
           if (item.bloqueadoHasta > existente.bloqueadoHasta) {
             mapa.set(clave, item);
@@ -268,56 +265,56 @@ export default function DashboardPrevencion() {
   const getBadgesColor = (nivel: string) => {
     switch ((nivel || '').toLowerCase()) {
       case 'alto':
-        return 'bg-red-100 text-red-800 border-red-300';
+        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30';
       case 'medio-alto':
       case 'medio_alto':
-        return 'bg-orange-100 text-orange-800 border-orange-300';
+        return 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-400/30';
       case 'medio':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+        return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30';
       default:
-        return 'bg-neutral-100 text-neutral-800 border-neutral-300';
+        return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:border-white/10';
     }
   };
 
   const renderTablaCitados = () => (
-    <div className="bg-white rounded-2xl border border-amber-300 p-4 sm:p-6 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-amber-100 pb-3">
+    <div className="bg-white border-amber-300 dark:bg-slate-900/90 rounded-3xl border dark:border-amber-400/35 p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse" />
+            <h3 className="text-xs font-bold uppercase tracking-widest text-amber-800 dark:text-amber-300">
               Conductores Citados a Control de Alcohol y Drogas
             </h3>
           </div>
-          <p className="text-[11px] text-amber-700 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Conductores seleccionados en inicio de sesión que deben acudir a toma de muestra.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setSeccion('alcohol')}
-          className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
         >
           + Registrar Control
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 scroll-touch">
         <table className="w-full text-left text-xs min-w-[650px]">
-          <thead className="bg-amber-50 text-amber-900 uppercase text-[10px] tracking-wider">
+          <thead className="bg-slate-100 text-slate-600 dark:bg-slate-950/90 dark:text-slate-400 uppercase text-[10px] tracking-widest">
             <tr>
-              <th className="p-3">Conductor</th>
-              <th className="p-3">RUT</th>
-              <th className="p-3">Patente</th>
-              <th className="p-3">Fecha Citación</th>
-              <th className="p-3">Motivo</th>
-              <th className="p-3 text-center">Acción</th>
+              <th className="p-3.5">Conductor</th>
+              <th className="p-3.5">RUT</th>
+              <th className="p-3.5">Patente</th>
+              <th className="p-3.5">Fecha Citación</th>
+              <th className="p-3.5">Motivo</th>
+              <th className="p-3.5 text-center">Acción</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
             {citadosPendientes.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-5 text-center text-slate-400 font-medium">
+                <td colSpan={6} className="p-5 text-center text-slate-500 font-medium">
                   No hay conductores pendientes de control en este momento.
                 </td>
               </tr>
@@ -328,29 +325,29 @@ export default function DashboardPrevencion() {
                   : 'Reciente';
 
                 return (
-                  <tr key={item.id} className="hover:bg-amber-50/40">
-                    <td className="p-3 font-bold text-slate-800">{item.conductorNombre || 'Conductor'}</td>
-                    <td className="p-3 font-mono">{item.conductorRut || 'N/A'}</td>
-                    <td className="p-3 font-mono text-slate-700">{item.patente || 'N/A'}</td>
-                    <td className="p-3 text-slate-600">{fechaTexto}</td>
-                    <td className="p-3">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
+                  <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900 dark:text-white">{item.conductorNombre || 'Conductor'}</td>
+                    <td className="p-3.5 font-mono text-slate-600 dark:text-slate-300">{item.conductorRut || 'N/A'}</td>
+                    <td className="p-3.5 font-plate font-bold text-amber-700 dark:text-amber-300">{item.patente || 'N/A'}</td>
+                    <td className="p-3.5 text-slate-500 dark:text-slate-400">{fechaTexto}</td>
+                    <td className="p-3.5">
+                      <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 border dark:border-amber-400/30">
                         {item.tipoSeleccion || 'Obligatorio / Pruebas'}
                       </span>
                     </td>
-                    <td className="p-3 text-center">
+                    <td className="p-3.5 text-center">
                       <div className="flex items-center justify-center gap-2">
                         <button
                           type="button"
                           onClick={() => setSeccion('alcohol')}
-                          className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[11px] transition-colors"
+                          className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 border dark:border-emerald-400/30 font-bold rounded-lg text-[11px] transition-colors"
                         >
                           Aplicar Test
                         </button>
                         <button
                           type="button"
                           onClick={() => handleEliminarCitacion(item.id)}
-                          className="px-2 py-1 text-slate-400 hover:text-rose-600 text-[11px] font-semibold"
+                          className="px-2.5 py-1.5 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 text-[11px] font-semibold"
                         >
                           Descartar
                         </button>
@@ -367,38 +364,38 @@ export default function DashboardPrevencion() {
   );
 
   const renderTablaPVT = () => (
-    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3">
+    <div className="bg-white border-slate-200 dark:bg-slate-900/90 rounded-3xl border dark:border-white/10 p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-700 dark:text-slate-300">
               Conductores en Reposo por Fatiga (Test PVT Fallido)
             </h3>
           </div>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Conductores restringidos por evaluación psicomotriz con tiempo de reposo reglamentario en curso.
           </p>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 scroll-touch">
         <table className="w-full text-left text-xs min-w-[700px]">
-          <thead className="bg-slate-100 text-slate-700 uppercase text-[10px] tracking-wider">
+          <thead className="bg-slate-100 text-slate-600 dark:bg-slate-950/90 dark:text-slate-400 uppercase text-[10px] tracking-widest">
             <tr>
-              <th className="p-3">Conductor</th>
-              <th className="p-3">RUT</th>
-              <th className="p-3">Patente</th>
-              <th className="p-3">Nivel Riesgo</th>
-              <th className="p-3">Tiempo Total</th>
-              <th className="p-3 text-center">Estado / Restante</th>
-              <th className="p-3 text-center">Acción</th>
+              <th className="p-3.5">Conductor</th>
+              <th className="p-3.5">RUT</th>
+              <th className="p-3.5">Patente</th>
+              <th className="p-3.5">Nivel Riesgo</th>
+              <th className="p-3.5">Tiempo Total</th>
+              <th className="p-3.5 text-center">Estado / Restante</th>
+              <th className="p-3.5 text-center">Acción</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-200 dark:divide-white/[0.06]">
             {bloqueosUnificados.length === 0 ? (
               <tr>
-                <td colSpan={7} className="p-6 text-center text-slate-400 font-medium">
+                <td colSpan={7} className="p-6 text-center text-slate-500 font-medium">
                   No hay conductores en reposo por PVT actualmente.
                 </td>
               </tr>
@@ -408,32 +405,32 @@ export default function DashboardPrevencion() {
                 const enReposo = item.activo && minutosRestantes > 0;
 
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="p-3 font-bold text-slate-800">{item.nombre}</td>
-                    <td className="p-3 font-mono">{item.rut}</td>
-                    <td className="p-3 font-mono text-slate-600">{item.patente}</td>
-                    <td className="p-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${getBadgesColor(item.nivelRiesgo)}`}>
+                  <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors">
+                    <td className="p-3.5 font-bold text-slate-900 dark:text-white">{item.nombre}</td>
+                    <td className="p-3.5 font-mono text-slate-600 dark:text-slate-300">{item.rut}</td>
+                    <td className="p-3.5 font-plate font-bold text-slate-800 dark:text-slate-200">{item.patente}</td>
+                    <td className="p-3.5">
+                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border ${getBadgesColor(item.nivelRiesgo)}`}>
                         {item.nivelRiesgo}
                       </span>
                     </td>
-                    <td className="p-3 text-slate-600">{item.minutosEspera} min</td>
-                    <td className="p-3 text-center">
+                    <td className="p-3.5 font-mono text-slate-600 dark:text-slate-300">{item.minutosEspera} min</td>
+                    <td className="p-3.5 text-center">
                       {enReposo ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-rose-100 text-rose-800 border-rose-300">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30">
                           En Reposo ({minutosRestantes} min)
                         </span>
                       ) : (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-100 text-emerald-800 border-emerald-300">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30">
                           Reposo Cumplido
                         </span>
                       )}
                     </td>
-                    <td className="p-3 text-center">
+                    <td className="p-3.5 text-center">
                       <button
                         type="button"
                         onClick={() => handleLiberarPVT(item)}
-                        className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs px-2.5 py-1 rounded-lg transition-colors font-bold"
+                        className="bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 border dark:border-rose-400/30 text-xs px-3 py-1.5 rounded-lg transition-colors font-bold"
                       >
                         Liberar
                       </button>
@@ -448,6 +445,15 @@ export default function DashboardPrevencion() {
     </div>
   );
 
+  const navItems = [
+    { id: 'kpi', label: 'Resumen General' },
+    { id: 'planilla', label: 'Planilla Tests (30d + Excel)' },
+    { id: 'bloqueos_pvt', label: 'Reposos por Fatiga (PVT)' },
+    { id: 'preguntas', label: 'Preguntas de Checklist' },
+    { id: 'alcohol', label: '+ Control Alcohol / Drogas' },
+    { id: 'procedimiento', label: '+ Evidencia Procedimiento' }
+  ];
+
   return (
     <ResponsiveLayout
       badge="Seguridad y Salud Ocupacional"
@@ -457,124 +463,78 @@ export default function DashboardPrevencion() {
         <button
           type="button"
           onClick={salir}
-          className="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
+          className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-300 dark:text-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] border dark:border-white/10 rounded-xl transition-all"
         >
           Cerrar Sesión
         </button>
       }
     >
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scroll-touch">
-        <button
-          type="button"
-          onClick={() => setSeccion('kpi')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'kpi'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          Resumen General
-        </button>
-        <button
-          type="button"
-          onClick={() => setSeccion('planilla')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'planilla'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          Planilla Tests (30d + Excel)
-        </button>
-        <button
-          type="button"
-          onClick={() => setSeccion('bloqueos_pvt')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'bloqueos_pvt'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          Reposos por Fatiga (PVT)
-        </button>
-        <button
-          type="button"
-          onClick={() => setSeccion('preguntas')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'preguntas'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          Preguntas de Checklist
-        </button>
-        <button
-          type="button"
-          onClick={() => setSeccion('alcohol')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'alcohol'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          + Control Alcohol / Drogas
-        </button>
-        <button
-          type="button"
-          onClick={() => setSeccion('procedimiento')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-            seccion === 'procedimiento'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-          }`}
-        >
-          + Evidencia Procedimiento
-        </button>
+      <div className="bg-white border-slate-200 dark:bg-slate-900/90 p-2 rounded-2xl border dark:border-white/10 shadow-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scroll-touch">
+          {navItems.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSeccion(tab.id as any)}
+              className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+                seccion === tab.id
+                  ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950 shadow-sm shadow-emerald-600/20'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.06]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {seccion === 'kpi' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            <div className={`p-4 rounded-2xl border shadow-sm ${
-              conductoresEnReposoActivo.length > 0 ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'
+            <div className={`p-4 rounded-2xl border shadow-xs ${
+              conductoresEnReposoActivo.length > 0
+                ? 'bg-rose-50 border-rose-300 dark:bg-rose-500/15 dark:border-rose-400/35 border-t-2 border-t-rose-500'
+                : 'bg-white border-slate-200 dark:bg-slate-900/90 dark:border-white/10 border-t-2 border-t-slate-400'
             }`}>
-              <span className="text-[11px] font-bold text-slate-500 uppercase">En Reposo (PVT)</span>
-              <div className={`text-2xl sm:text-3xl font-black mt-1 ${
-                conductoresEnReposoActivo.length > 0 ? 'text-rose-700' : 'text-slate-800'
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">En Reposo (PVT)</span>
+              <div className={`font-display text-3xl font-bold mt-1 ${
+                conductoresEnReposoActivo.length > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-slate-900 dark:text-white'
               }`}>
                 {conductoresEnReposoActivo.length}
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">Fatiga activa detectada</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Fatiga activa detectada</p>
             </div>
 
-            <div className={`p-4 rounded-2xl border shadow-sm ${
-              citadosPendientes.length > 0 ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'
+            <div className={`p-4 rounded-2xl border shadow-xs ${
+              citadosPendientes.length > 0
+                ? 'bg-amber-50 border-amber-300 dark:bg-amber-500/15 dark:border-amber-400/35 border-t-2 border-t-amber-500'
+                : 'bg-white border-slate-200 dark:bg-slate-900/90 dark:border-white/10 border-t-2 border-t-slate-400'
             }`}>
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Citados Drogas / Alc.</span>
-              <div className={`text-2xl sm:text-3xl font-black mt-1 ${
-                citadosPendientes.length > 0 ? 'text-amber-700' : 'text-slate-800'
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Citados Drogas / Alc.</span>
+              <div className={`font-display text-3xl font-bold mt-1 ${
+                citadosPendientes.length > 0 ? 'text-amber-800 dark:text-amber-300' : 'text-slate-900 dark:text-white'
               }`}>
                 {citadosPendientes.length}
               </div>
-              <p className="text-[11px] text-slate-500 mt-1">Pendientes de examen</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Pendientes de examen</p>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Tests Realizados</span>
-              <div className="text-2xl sm:text-3xl font-black text-slate-800 mt-1">{alcoholList.length}</div>
-              <p className="text-[11px] text-slate-400 mt-1">Evaluaciones registradas</p>
+            <div className="bg-white border-slate-200 dark:bg-slate-900/90 p-4 rounded-2xl border dark:border-white/10 border-t-2 border-t-emerald-500 shadow-xs">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Tests Realizados</span>
+              <div className="font-display text-3xl font-bold text-slate-900 dark:text-white mt-1">{alcoholList.length}</div>
+              <p className="text-[11px] text-slate-500 mt-1">Evaluaciones registradas</p>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Supervisiones</span>
-              <div className="text-2xl sm:text-3xl font-black text-amber-600 mt-1">{procList.length}</div>
-              <p className="text-[11px] text-slate-400 mt-1">Evidencias en terreno</p>
+            <div className="bg-white border-slate-200 dark:bg-slate-900/90 p-4 rounded-2xl border dark:border-white/10 border-t-2 border-t-amber-500 shadow-xs">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Supervisiones</span>
+              <div className="font-display text-3xl font-bold text-amber-700 dark:text-amber-400 mt-1">{procList.length}</div>
+              <p className="text-[11px] text-slate-500 mt-1">Evidencias en terreno</p>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">Emergencias</span>
-              <div className="text-2xl sm:text-3xl font-black text-slate-800 mt-1">{emergenciasList.length}</div>
-              <p className="text-[11px] text-slate-400 mt-1">Checklists en ruta</p>
+            <div className="bg-white border-slate-200 dark:bg-slate-900/90 p-4 rounded-2xl border dark:border-white/10 border-t-2 border-t-teal-500 shadow-xs">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Emergencias</span>
+              <div className="font-display text-3xl font-bold text-slate-900 dark:text-white mt-1">{emergenciasList.length}</div>
+              <p className="text-[11px] text-slate-500 mt-1">Checklists en ruta</p>
             </div>
           </div>
 
@@ -601,8 +561,8 @@ export default function DashboardPrevencion() {
 
       {seccion === 'preguntas' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-4">
+          <div className="bg-white border-slate-200 dark:bg-slate-900/90 rounded-3xl border dark:border-white/10 p-5 sm:p-6 shadow-sm dark:shadow-xl">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 mb-4">
               Añadir Pregunta Crítica al Checklist
             </h3>
             <form onSubmit={handleCrearPregunta} className="flex flex-col sm:flex-row gap-3">
@@ -611,51 +571,55 @@ export default function DashboardPrevencion() {
                 placeholder="Escribe el texto de la verificación..."
                 value={nuevaPreguntaTexto}
                 onChange={(e) => setNuevaPreguntaTexto(e.target.value)}
-                className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                className="flex-1 px-4 py-3 bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-emerald-500 dark:bg-slate-950/80 border dark:border-slate-700 rounded-xl text-xs sm:text-sm dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-emerald-400 focus:outline-none"
               />
-              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0 px-2">
                 <input
                   type="checkbox"
                   checked={nuevaPreguntaCritica}
                   onChange={(e) => setNuevaPreguntaCritica(e.target.checked)}
-                  className="rounded text-amber-600 focus:ring-amber-500"
+                  className="rounded accent-emerald-600"
                 />
                 Es Crítica (Bloquea)
               </label>
               <button
                 type="submit"
                 disabled={guardandoPregunta}
-                className="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all"
+                className="px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-sm transition-all"
               >
                 {guardandoPregunta ? 'Guardando...' : 'Agregar'}
               </button>
             </form>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-4">
+          <div className="bg-white border-slate-200 dark:bg-slate-900/90 rounded-3xl border dark:border-white/10 p-5 sm:p-6 shadow-sm dark:shadow-xl">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-4">
               Preguntas Configuradas
             </h3>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {preguntasPrevencion.length === 0 ? (
-                <p className="text-xs text-slate-400">No hay preguntas personalizadas añadidas.</p>
+                <p className="text-xs text-slate-500">No hay preguntas personalizadas añadidas.</p>
               ) : (
                 preguntasPrevencion.map((p) => (
-                  <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded ${
-                        p.esCritica ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-700'
+                  <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-slate-950/70 gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded border ${
+                        p.esCritica
+                          ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-400/30'
+                          : 'bg-white text-slate-700 border-slate-200 dark:bg-white/[0.06] dark:text-slate-300 dark:border-white/10'
                       }`}>
                         {p.esCritica ? 'Crítica' : 'Informativa'}
                       </span>
-                      <span className="text-xs font-medium text-slate-800">{p.texto}</span>
+                      <span className="text-xs font-medium text-slate-900 dark:text-slate-100">{p.texto}</span>
                     </div>
                     <div className="flex items-center gap-2 self-end sm:self-auto">
                       <button
                         type="button"
                         onClick={() => handleTogglePregunta(p.id, p.activa)}
-                        className={`px-2.5 py-1 text-[11px] font-bold rounded-lg ${
-                          p.activa ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                        className={`px-3 py-1 text-[11px] font-bold rounded-lg border ${
+                          p.activa
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30'
+                            : 'bg-white text-slate-600 border-slate-200 dark:bg-white/[0.06] dark:text-slate-400 dark:border-white/10'
                         }`}
                       >
                         {p.activa ? 'Activa' : 'Inactiva'}
@@ -663,7 +627,7 @@ export default function DashboardPrevencion() {
                       <button
                         type="button"
                         onClick={() => handleEliminarPregunta(p.id)}
-                        className="px-2.5 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 rounded-lg"
+                        className="px-3 py-1 text-[11px] font-bold bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 border dark:border-rose-400/30 dark:hover:bg-rose-500/25 rounded-lg"
                       >
                         Eliminar
                       </button>
@@ -677,7 +641,7 @@ export default function DashboardPrevencion() {
       )}
 
       {seccion === 'alcohol' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div className="bg-white border-slate-200 dark:bg-slate-900/90 rounded-3xl border dark:border-white/10 p-5 sm:p-6 shadow-sm dark:shadow-xl">
           <FormAlcoholDrogas
             evaluadorUid={auth.currentUser?.uid || 'prev-uid'}
             evaluadorNombre={auth.currentUser?.email || 'Prevencionista'}
@@ -694,7 +658,7 @@ export default function DashboardPrevencion() {
       )}
 
       {seccion === 'procedimiento' && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm">
+        <div className="bg-white border-slate-200 dark:bg-slate-900/90 rounded-3xl border dark:border-white/10 p-5 sm:p-6 shadow-sm dark:shadow-xl">
           <FormEvidenciaProcedimiento
             evaluadorUid={auth.currentUser?.uid || 'prev-uid'}
             evaluadorNombre={auth.currentUser?.email || 'Prevencionista'}

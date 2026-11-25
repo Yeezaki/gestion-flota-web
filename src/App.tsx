@@ -3,6 +3,9 @@ import { useState, useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from './lib/firebase';
+import { ThemeProvider } from './context/ThemeContext';
+import { ThemeSwitcher } from './components/common/ThemeSwitcher';
+
 import VistaConductor from './pages/VistaConductor';
 import DashboardAdmin from './pages/DashboardAdmin';
 import DashboardTaller from './pages/DashboardTaller';
@@ -13,7 +16,7 @@ import DashboardTorreControl from './pages/DashboardTorreControl';
 import Login from './pages/Login';
 import AgendarHora from './pages/AgendarHora';
 
-function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode, rolPermitido?: string }) {
+function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode; rolPermitido?: string }) {
   const [usuario, setUsuario] = useState<any>(null);
   const [rolUsuario, setRolUsuario] = useState<string | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -31,7 +34,7 @@ function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode, ro
           }
         } catch (error) {
           console.error(error);
-          setRolUsuario('admin'); 
+          setRolUsuario('admin');
         }
       } else {
         setUsuario(null);
@@ -44,8 +47,9 @@ function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode, ro
 
   if (cargando) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center font-bold text-slate-400">
-        Verificando accesos...
+      <div className="min-h-screen bg-slate-100 text-slate-500 dark:bg-slate-950 dark:text-slate-400 flex flex-col items-center justify-center gap-3 font-bold text-xs uppercase tracking-widest transition-colors">
+        <div className="w-7 h-7 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
+        <span>Verificando accesos...</span>
       </div>
     );
   }
@@ -57,10 +61,9 @@ function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode, ro
   const esAdminValido = esAdminTotal || esAdminReadOnly;
 
   if (rolPermitido) {
-    // Si la ruta requiere 'admin', permitimos tanto al admin total como al de solo lectura
-    const tieneAcceso = 
-      rolUsuario === rolPermitido || 
-      (rolPermitido === 'admin' && esAdminValido) || 
+    const tieneAcceso =
+      rolUsuario === rolPermitido ||
+      (rolPermitido === 'admin' && esAdminValido) ||
       esAdminTotal;
 
     if (!tieneAcceso) {
@@ -78,24 +81,27 @@ function RutaPrivada({ children, rolPermitido }: { children: React.ReactNode, ro
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/v/:id" element={<VistaConductor />} />
-        <Route path="/agendar/:id" element={<AgendarHora />} />
-        <Route path="/login" element={<Login />} />
-        
-        <Route path="/admin" element={<RutaPrivada rolPermitido="admin"><DashboardAdmin /></RutaPrivada>} />
-        <Route path="/taller" element={<RutaPrivada rolPermitido="taller"><DashboardTaller /></RutaPrivada>} />
-        <Route path="/generador" element={<RutaPrivada rolPermitido="admin"><GeneradorQR /></RutaPrivada>} />
-        <Route path="/panel-generador" element={<RutaPrivada rolPermitido="generador_qr"><DashboardGenerador /></RutaPrivada>} />
-        
-        <Route path="/prevencion" element={<RutaPrivada rolPermitido="prevencion_riesgo"><DashboardPrevencion /></RutaPrivada>} />
-        <Route path="/torre-control" element={<RutaPrivada rolPermitido="torre_control"><DashboardTorreControl /></RutaPrivada>} />
+    <ThemeProvider>
+      <BrowserRouter>
+        <ThemeSwitcher floating />
+        <Routes>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/v/:id" element={<VistaConductor />} />
+          <Route path="/agendar/:id" element={<AgendarHora />} />
+          <Route path="/login" element={<Login />} />
 
-        <Route path="*" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="/admin" element={<RutaPrivada rolPermitido="admin"><DashboardAdmin /></RutaPrivada>} />
+          <Route path="/taller" element={<RutaPrivada rolPermitido="taller"><DashboardTaller /></RutaPrivada>} />
+          <Route path="/generador" element={<RutaPrivada rolPermitido="admin"><GeneradorQR /></RutaPrivada>} />
+          <Route path="/panel-generador" element={<RutaPrivada rolPermitido="generador_qr"><DashboardGenerador /></RutaPrivada>} />
+
+          <Route path="/prevencion" element={<RutaPrivada rolPermitido="prevencion_riesgo"><DashboardPrevencion /></RutaPrivada>} />
+          <Route path="/torre-control" element={<RutaPrivada rolPermitido="torre_control"><DashboardTorreControl /></RutaPrivada>} />
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 
